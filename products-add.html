@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Product</title>
+  <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabaseClient.js"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex">
+  <aside class="w-64 bg-slate-800 text-white p-6 space-y-6">
+    <h2 class="text-xl font-bold border-b border-gray-700 pb-4">Admin Dashboard</h2>
+    <nav class="space-y-3">
+      <a href="index.html" class="block py-2 px-3 rounded hover:bg-slate-700">Dashboard</a>
+      <a href="categories.html" class="block py-2 px-3 rounded hover:bg-slate-700">Categories</a>
+      <a href="product.html" class="block py-2 px-3 rounded bg-blue-600">Products</a>
+      <a href="orders.html" class="block py-2 px-3 rounded hover:bg-slate-700">Orders</a>
+    </nav>
+  </aside>
+
+  <main class="flex-1 p-8">
+    <h1 class="text-3xl font-bold text-gray-800 mb-6">Add New Product</h1>
+
+    <form id="add-product-form" class="bg-white p-6 rounded-lg shadow-sm border border-gray-200 max-w-lg space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-gray-700">Product Name</label>
+        <input type="text" id="prod-name" required class="w-full mt-1 p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-700">Category</label>
+        <select id="prod-category" required class="w-full mt-1 p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <option value="">Select Category</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-700">Price ($)</label>
+        <input type="number" step="0.01" id="prod-price" required class="w-full mt-1 p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-700">Image URL</label>
+        <input type="url" id="prod-image" required class="w-full mt-1 p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="https://example.com/image.jpg">
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-700">Description</label>
+        <textarea id="prod-desc" rows="3" class="w-full mt-1 p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+      </div>
+      <div class="flex space-x-3">
+        <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700">Save Product</button>
+        <a href="product.html" class="bg-gray-300 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-400">Cancel</a>
+      </div>
+    </form>
+  </main>
+
+  <script>
+
+    async function populateCategories() {
+      const { data: categories } = await supabase.from('categories').select('*');
+      const select = document.getElementById('prod-category');
+      categories.forEach(cat => {
+        const option = document.createElement('option');
+        option.value = cat.id;
+        option.textContent = cat.name;
+        select.appendChild(option);
+      });
+    }
+
+    document.getElementById('add-product-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('prod-name').value;
+      const category_id = document.getElementById('prod-category').value;
+      const price = parseFloat(document.getElementById('prod-price').value);
+      const image_url = document.getElementById('prod-image').value;
+      const description = document.getElementById('prod-desc').value;
+
+      const { error } = await supabase.from('products').insert([{ name, category_id, price, image_url, description }]);
+
+      if (error) {
+        alert('Failed to add product: ' + error.message);
+      } else {
+        window.location.href = 'product.html';
+      }
+    });
+
+    populateCategories();
+  </script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Category</title>
+  <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabaseClient.js"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex">
+  <aside class="w-64 bg-slate-800 text-white p-6 space-y-6">
+    <h2 class="text-xl font-bold border-b border-gray-700 pb-4">Admin Dashboard</h2>
+    <nav class="space-y-3">
+      <a href="index.html" class="block py-2 px-3 rounded hover:bg-slate-700">Dashboard</a>
+      <a href="categories.html" class="block py-2 px-3 rounded bg-blue-600">Categories</a>
+      <a href="product.html" class="block py-2 px-3 rounded hover:bg-slate-700">Products</a>
+      <a href="orders.html" class="block py-2 px-3 rounded hover:bg-slate-700">Orders</a>
+    </nav>
+  </aside>
+
+  <main class="flex-1 p-8">
+    <h1 class="text-3xl font-bold text-gray-800 mb-6">Add New Category</h1>
+
+    <form id="add-category-form" class="bg-white p-6 rounded-lg shadow-sm border border-gray-200 max-w-lg space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-gray-700">Category Name</label>
+        <input type="text" id="category-name" required class="w-full mt-1 p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-700">Slug</label>
+        <input type="text" id="category-slug" required class="w-full mt-1 p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="e.g. electronics">
+      </div>
+      <div class="flex space-x-3">
+        <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700">Save Category</button>
+        <a href="categories.html" class="bg-gray-300 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-400">Cancel</a>
+      </div>
+    </form>
+  </main>
+
+  <script>
+
+    document.getElementById('add-category-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('category-name').value;
+      const slug = document.getElementById('category-slug').value;
+
+      const { error } = await supabase.from('categories').insert([{ name, slug }]);
+
+      if (error) {
+        alert('Failed to add category: ' + error.message);
+      } else {
+        window.location.href = 'categories.html';
+      }
+    });
+  </script>
+</body>
+</html>

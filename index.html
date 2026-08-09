@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard</title>
+  <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabaseClient.js"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex">
+
+  <aside class="w-64 bg-slate-800 text-white p-6 space-y-6">
+    <h2 class="text-xl font-bold border-b border-gray-700 pb-4">Admin Dashboard</h2>
+    <nav class="space-y-3">
+      <a href="index.html" class="block py-2 px-3 rounded bg-blue-600">Dashboard</a>
+      <a href="categories.html" class="block py-2 px-3 rounded hover:bg-slate-700">Categories</a>
+      <a href="product.html" class="block py-2 px-3 rounded hover:bg-slate-700">Products</a>
+      <a href="orders.html" class="block py-2 px-3 rounded hover:bg-slate-700">Orders</a>
+    </nav>
+  </aside>
+
+  <main class="flex-1 p-8">
+    <h1 class="text-3xl font-bold text-gray-800 mb-6">Overview</h1>
+    
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+        <h3 class="text-sm font-semibold text-gray-500 uppercase">Total Categories</h3>
+        <p id="stat-categories" class="text-3xl font-bold text-gray-800 mt-2">0</p>
+      </div>
+      <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+        <h3 class="text-sm font-semibold text-gray-500 uppercase">Total Products</h3>
+        <p id="stat-products" class="text-3xl font-bold text-gray-800 mt-2">0</p>
+      </div>
+      <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+        <h3 class="text-sm font-semibold text-gray-500 uppercase">Total Orders</h3>
+        <p id="stat-orders" class="text-3xl font-bold text-gray-800 mt-2">0</p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+
+
+    async function fetchStats() {
+      const { count: catCount } = await supabase.from('categories').select('*', { count: 'exact', head: true });
+      const { count: prodCount } = await supabase.from('products').select('*', { count: 'exact', head: true });
+      const { count: orderCount } = await supabase.from('orders').select('*', { count: 'exact', head: true });
+
+      document.getElementById('stat-categories').innerText = catCount || 0;
+      document.getElementById('stat-products').innerText = prodCount || 0;
+      document.getElementById('stat-orders').innerText = orderCount || 0;
+    }
+    fetchStats();
+  </script>
+</body>
+</html>
