@@ -1,0 +1,107 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+:root {
+  --ink: #18231d;
+  --muted: #778078;
+  --paper: #f3f1eb;
+  --surface: #fffdf8;
+  --line: #dedbd2;
+  --accent: #e76843;
+  --accent-dark: #b9462b;
+  --sage: #dce6d7;
+  --shadow: 0 16px 42px rgba(24, 35, 29, .08);
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--paper) !important;
+  color: var(--ink) !important;
+  font-family: 'DM Sans', sans-serif !important;
+}
+h1, h2, h3, a { font-family: 'Space Grotesk', sans-serif !important; }
+
+body > aside {
+  width: 248px !important;
+  min-height: 100vh;
+  flex-shrink: 0;
+  background: var(--ink) !important;
+  padding: 28px 20px !important;
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+}
+body > aside h2 {
+  border-color: rgba(255,255,255,.14) !important;
+  letter-spacing: -.04em;
+  font-size: 1.25rem !important;
+}
+body > aside h2::after { content: '.'; color: var(--accent); }
+body > aside nav { display: grid; gap: 8px; }
+body > aside nav a {
+  color: #b8c1b9 !important;
+  border-radius: 5px !important;
+  padding: 12px 14px !important;
+  font-size: .9rem;
+  font-weight: 600;
+}
+body > aside nav a:hover, body > aside nav a.bg-blue-600 {
+  background: rgba(231,104,67,.16) !important;
+  color: #fff !important;
+}
+body > main { padding: 42px max(28px, calc((100vw - 1250px) / 2)) !important; }
+body > main h1 { letter-spacing: -.055em; font-size: clamp(2rem, 3vw, 2.7rem) !important; }
+body > main > div:first-child { margin-bottom: 28px !important; }
+
+body > main .bg-white {
+  background: var(--surface) !important;
+  border-color: var(--line) !important;
+  border-radius: 8px !important;
+  box-shadow: var(--shadow) !important;
+}
+body > main .bg-blue-600, body > main button.bg-blue-600 {
+  background: var(--accent) !important;
+  border-radius: 5px !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+body > main .bg-blue-600:hover { background: var(--accent-dark) !important; }
+body > main .bg-gray-300 { background: #e5e2d9 !important; border-radius: 5px !important; }
+
+/* Dense tables stay readable on small screens without breaking the page width. */
+body > main > .bg-white { overflow-x: auto !important; }
+table { min-width: 650px; }
+thead { background: var(--sage) !important; }
+th { color: var(--ink) !important; border-color: var(--line) !important; letter-spacing: .02em; }
+td { border-color: var(--line) !important; }
+tbody tr:hover { background: #faf8f1; }
+tbody img { border-radius: 5px !important; }
+
+input, select, textarea {
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  border-color: var(--line) !important;
+  border-radius: 5px !important;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px rgba(231,104,67,.16) !important;
+  outline: none !important;
+}
+label { color: var(--ink) !important; }
+
+@media (max-width: 720px) {
+  body { display: block !important; }
+  body > aside {
+    width: 100% !important;
+    min-height: auto;
+    position: static;
+    padding: 18px 20px !important;
+  }
+  body > aside h2 { margin-bottom: 14px; }
+  body > aside nav { display: flex; flex-wrap: wrap; gap: 6px; }
+  body > aside nav a { padding: 9px 11px !important; font-size: .78rem; }
+  body > main { padding: 28px 18px !important; }
+  body > main > div:first-child { align-items: flex-start !important; gap: 14px; }
+  body > main > div:first-child a { white-space: nowrap; font-size: .78rem; padding: 10px 12px; }
+  body > main form { padding: 20px !important; }
+}
