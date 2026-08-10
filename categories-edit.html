@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit Category</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabaseClient.js"></script>
+  <script src="js/adminGuard.js"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex">
+  <aside class="w-64 bg-slate-800 text-white p-6 space-y-6">
+    <h2 class="text-xl font-bold border-b border-gray-700 pb-4">Admin Dashboard</h2>
+    <nav class="space-y-3">
+      <a href="index.html" class="block py-2 px-3 rounded hover:bg-slate-700">Dashboard</a>
+      <a href="categories.html" class="block py-2 px-3 rounded bg-blue-600">Categories</a>
+      <a href="products.html" class="block py-2 px-3 rounded hover:bg-slate-700">Products</a>
+      <a href="orders.html" class="block py-2 px-3 rounded hover:bg-slate-700">Orders</a>
+    </nav>
+  </aside>
+
+  <main class="flex-1 p-8">
+    <h1 class="text-3xl font-bold text-gray-800 mb-6">Edit Category</h1>
+    <form id="edit-category-form" class="bg-white p-6 rounded-lg shadow-sm border border-gray-200 max-w-lg space-y-4">
+      <div>
+        <label for="category-name" class="block text-sm font-medium text-gray-700">Category Name</label>
+        <input type="text" id="category-name" required class="w-full mt-1 p-2 border border-gray-300 rounded-md">
+      </div>
+      <div>
+        <label for="category-slug" class="block text-sm font-medium text-gray-700">Slug</label>
+        <input type="text" id="category-slug" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" class="w-full mt-1 p-2 border border-gray-300 rounded-md" placeholder="e.g. home-kitchen">
+      </div>
+      <p id="edit-message" class="text-sm" role="status"></p>
+      <div class="flex space-x-3">
+        <button id="save-category" type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700">Save Changes</button>
+        <a href="categories.html" class="bg-gray-300 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-400">Cancel</a>
+      </div>
+    </form>
+  </main>
+
+  <script>
+    const categoryId = new URLSearchParams(window.location.search).get('id');
+    const form = document.getElementById('edit-category-form');
+    const message = document.getElementById('edit-message');
+    const saveButton = document.getElementById('save-category');
+
+    function showMessage(text, tone = 'text-red-600') {
+      message.className = `text-sm ${tone}`;
+      message.innerText = text;
+    }
+
+    async function loadCategory() {
+      if (!categoryId) {
+        showMessage('Category ID is missing.');
+        saveButton.disabled = true;
+        return;
+      }
+
+      const { data: category, error } = await supabase
+        .from('categories')
+        .select('*')
+        .eq('id', categoryId)
+        .single();
+
+      if (error || !category) {
+        showMessage('Category could not be loaded.');
+        saveButton.disabled = true;
+        return;
+      }
+
+      document.getElementById('category-name').value = category.name || '';
+      document.getElementById('category-slug').value = category.slug || '';
+    }
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      const name = document.getElementById('category-name').value.trim();
+      const slug = document.getElementById('category-slug').value.trim().toLowerCase().replace(/\s+/g, '-');
+
+      if (!name || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+        showMessage('Use a valid slug such as home-kitchen.');
+        return;
+      }
+
+      saveButton.disabled = true;
+      saveButton.innerText = 'Saving...';
+      const { error } = await supabase.from('categories').update({ name, slug }).eq('id', categoryId);
+
+      if (error) {
+        showMessage('Update failed: ' + error.message);
+        saveButton.disabled = false;
+        saveButton.innerText = 'Save Changes';
+        return;
+      }
+
+      window.location.href = 'categories.html';
+    });
+
+    loadCategory();
+  </script>
+</body>
+</html>
