@@ -57,8 +57,8 @@
       tbody.innerHTML = products.map(prod => `
         <tr>
           <td class="p-4"><img src="${prod.image_url || 'https://via.placeholder.com/50'}" class="w-12 h-12 object-cover rounded"></td>
-          <td class="p-4 text-sm font-medium text-gray-900">${prod.name}</td>
-          <td class="p-4 text-sm text-gray-500">${prod.categories ? prod.categories.name : 'Uncategorized'}</td>
+          <td class="p-4 text-sm font-medium text-gray-900 whitespace-nowrap">${prod.name}</td>
+          <td class="p-4 text-sm text-gray-500 whitespace-nowrap">${prod.categories ? prod.categories.name : 'Uncategorized'}</td>
           <td class="p-4 text-sm font-semibold text-gray-700">$${parseFloat(prod.price).toFixed(2)}</td>
           <td class="p-4 text-sm">
             <button onclick="deleteProduct('${prod.id}')" class="text-red-600 hover:text-red-800 font-semibold">Delete</button>
