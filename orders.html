@@ -94,6 +94,10 @@
     }
 
     loadOrders();
+    supabase
+      .channel('admin-orders-live')
+      .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'orders' }, () => loadOrders())
+      .subscribe();
   </script>
 </body>
 </html>
