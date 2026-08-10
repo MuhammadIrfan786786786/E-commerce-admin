@@ -32,6 +32,7 @@
             <th class="p-4 text-sm font-semibold text-gray-600">Total</th>
             <th class="p-4 text-sm font-semibold text-gray-600">Status</th>
             <th class="p-4 text-sm font-semibold text-gray-600">Address</th>
+            <th class="p-4 text-sm font-semibold text-gray-600">Actions</th>
           </tr>
         </thead>
         <tbody id="order-table-body" class="divide-y divide-gray-200">
@@ -47,6 +48,10 @@
       if (error) return alert('Failed to fetch orders: ' + error.message);
 
       const tbody = document.getElementById('order-table-body');
+      if (!orders || orders.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="p-8 text-center text-gray-500">No customer orders found.</td></tr>';
+        return;
+      }
       tbody.innerHTML = orders.map(order => `
         <tr>
           <td class="p-4 text-sm text-gray-700">#${order.id}</td>
@@ -58,8 +63,33 @@
             </span>
           </td>
           <td class="p-4 text-sm text-gray-500">${order.shipping_address}</td>
+          <td class="p-4 text-sm">
+            <button type="button" onclick="deleteOrder('${order.id}')" class="font-semibold text-red-600 hover:text-red-800">Delete</button>
+          </td>
         </tr>
       `).join('');
+    }
+
+    async function deleteOrder(orderId) {
+      if (!confirm(`Delete order #${orderId}? This action cannot be undone.`)) return;
+
+      const { data: deletedOrders, error } = await supabase
+        .from('orders')
+        .delete()
+        .eq('id', orderId)
+        .select('id');
+
+      if (error) {
+        alert('Order delete failed: ' + error.message);
+        return;
+      }
+
+      if (!deletedOrders || deletedOrders.length === 0) {
+        alert('Order was not deleted. Check the Supabase DELETE policy for the orders table.');
+        return;
+      }
+
+      await loadOrders();
     }
 
     loadOrders();
