@@ -38,6 +38,20 @@
         <p id="stat-orders" class="text-3xl font-bold text-gray-800 mt-2">0</p>
       </div>
     </div>
+
+    <section class="mt-8 bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-gray-500">Admin access</p>
+          <h2 class="text-xl font-bold text-gray-800 mt-1">Account &amp; security</h2>
+          <p id="admin-account-status" class="text-sm text-gray-500 mt-2">Checking account status...</p>
+        </div>
+        <div id="admin-account-actions" class="flex flex-wrap gap-3">
+          <a href="login.html" class="rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">Log In</a>
+          <a href="signup.html" class="rounded-md border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50">Sign Up</a>
+        </div>
+      </div>
+    </section>
   </main>
 
   <script>
@@ -53,6 +67,30 @@
       document.getElementById('stat-orders').innerText = orderCount || 0;
     }
     fetchStats();
+
+    async function loadAdminAccount() {
+      const { data: { user } } = await supabase.auth.getUser();
+      const status = document.getElementById('admin-account-status');
+      const actions = document.getElementById('admin-account-actions');
+
+      if (!user) {
+        status.innerText = 'You are not signed in. Log in to manage the admin panel.';
+        return;
+      }
+
+      status.innerText = `Signed in as ${user.email || 'admin user'}`;
+      actions.innerHTML = '<button id="admin-logout" class="rounded-md bg-red-500 px-4 py-2 text-sm font-semibold text-white hover:bg-red-600">Log Out</button>';
+      document.getElementById('admin-logout').addEventListener('click', async () => {
+        const { error } = await supabase.auth.signOut();
+        if (error) {
+          alert('Logout failed: ' + error.message);
+          return;
+        }
+        window.location.href = 'login.html';
+      });
+    }
+
+    loadAdminAccount();
   </script>
 </body>
 </html>
