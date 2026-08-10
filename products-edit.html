@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit Product</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabaseClient.js"></script>
+  <script src="js/adminGuard.js"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex">
+  <aside class="w-64 bg-slate-800 text-white p-6 space-y-6">
+    <h2 class="text-xl font-bold border-b border-gray-700 pb-4">Admin Dashboard</h2>
+    <nav class="space-y-3">
+      <a href="index.html" class="block py-2 px-3 rounded hover:bg-slate-700">Dashboard</a>
+      <a href="categories.html" class="block py-2 px-3 rounded hover:bg-slate-700">Categories</a>
+      <a href="products.html" class="block py-2 px-3 rounded bg-blue-600">Products</a>
+      <a href="orders.html" class="block py-2 px-3 rounded hover:bg-slate-700">Orders</a>
+    </nav>
+  </aside>
+
+  <main class="flex-1 p-8">
+    <h1 class="text-3xl font-bold text-gray-800 mb-6">Edit Product</h1>
+    <form id="edit-product-form" class="bg-white p-6 rounded-lg shadow-sm border border-gray-200 max-w-lg space-y-4">
+      <div>
+        <label for="prod-name" class="block text-sm font-medium text-gray-700">Product Name</label>
+        <input type="text" id="prod-name" required class="w-full mt-1 p-2 border border-gray-300 rounded-md">
+      </div>
+      <div>
+        <label for="prod-category" class="block text-sm font-medium text-gray-700">Category</label>
+        <select id="prod-category" required class="w-full mt-1 p-2 border border-gray-300 rounded-md">
+          <option value="">Select Category</option>
+        </select>
+      </div>
+      <div>
+        <label for="prod-price" class="block text-sm font-medium text-gray-700">Price ($)</label>
+        <input type="number" id="prod-price" min="0" step="0.01" required class="w-full mt-1 p-2 border border-gray-300 rounded-md">
+      </div>
+      <div>
+        <label for="prod-image" class="block text-sm font-medium text-gray-700">Image URL</label>
+        <input type="url" id="prod-image" required class="w-full mt-1 p-2 border border-gray-300 rounded-md" placeholder="https://example.com/image.jpg">
+      </div>
+      <div>
+        <label for="prod-desc" class="block text-sm font-medium text-gray-700">Description</label>
+        <textarea id="prod-desc" rows="3" class="w-full mt-1 p-2 border border-gray-300 rounded-md"></textarea>
+      </div>
+      <p id="edit-message" class="text-sm" role="status"></p>
+      <div class="flex space-x-3">
+        <button id="save-product" type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700">Save Changes</button>
+        <a href="products.html" class="bg-gray-300 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-400">Cancel</a>
+      </div>
+    </form>
+  </main>
+
+  <script>
+    const productId = new URLSearchParams(window.location.search).get('id');
+    const form = document.getElementById('edit-product-form');
+    const message = document.getElementById('edit-message');
+    const saveButton = document.getElementById('save-product');
+
+    function showMessage(text, tone = 'text-red-600') {
+      message.className = `text-sm ${tone}`;
+      message.innerText = text;
+    }
+
+    async function loadProduct() {
+      if (!productId) {
+        showMessage('Product ID is missing.');
+        saveButton.disabled = true;
+        return;
+      }
+
+      const [{ data: product, error: productError }, { data: categories, error: categoryError }] = await Promise.all([
+        supabase.from('products').select('*').eq('id', productId).single(),
+        supabase.from('categories').select('*').order('name')
+      ]);
+
+      if (productError || !product) {
+        showMessage('Product could not be loaded.');
+        saveButton.disabled = true;
+        return;
+      }
+      if (categoryError) {
+        showMessage('Categories could not be loaded.');
+        saveButton.disabled = true;
+        return;
+      }
+
+      const categorySelect = document.getElementById('prod-category');
+      categories.forEach(category => {
+        const option = document.createElement('option');
+        option.value = category.id;
+        option.textContent = category.name;
+        categorySelect.appendChild(option);
+      });
+
+      document.getElementById('prod-name').value = product.name || '';
+      categorySelect.value = product.category_id || '';
+      document.getElementById('prod-price').value = product.price ?? '';
+      document.getElementById('prod-image').value = product.image_url || '';
+      document.getElementById('prod-desc').value = product.description || '';
+    }
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      const name = document.getElementById('prod-name').value.trim();
+      const category_id = document.getElementById('prod-category').value;
+      const price = Number(document.getElementById('prod-price').value);
+      const image_url = document.getElementById('prod-image').value.trim();
+      const description = document.getElementById('prod-desc').value.trim();
+
+      if (!name || !category_id || !Number.isFinite(price) || price < 0 || !image_url) {
+        showMessage('Please complete all required fields correctly.');
+        return;
+      }
+
+      saveButton.disabled = true;
+      saveButton.innerText = 'Saving...';
+      const { error } = await supabase.from('products').update({ name, category_id, price, image_url, description }).eq('id', productId);
+
+      if (error) {
+        showMessage('Update failed: ' + error.message);
+        saveButton.disabled = false;
+        saveButton.innerText = 'Save Changes';
+        return;
+      }
+
+      window.location.href = 'products.html';
+    });
+
+    loadProduct();
+  </script>
+</body>
+</html>

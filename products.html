@@ -62,6 +62,7 @@
           <td class="p-4 text-sm text-gray-500 whitespace-nowrap">${prod.categories ? prod.categories.name : 'Uncategorized'}</td>
           <td class="p-4 text-sm font-semibold text-gray-700">$${parseFloat(prod.price).toFixed(2)}</td>
           <td class="p-4 text-sm">
+            <a href="products-edit.html?id=${encodeURIComponent(prod.id)}" class="mr-4 font-semibold text-blue-600 hover:text-blue-800">Edit</a>
             <button onclick="deleteProduct('${prod.id}')" class="text-red-600 hover:text-red-800 font-semibold">Delete</button>
           </td>
         </tr>
