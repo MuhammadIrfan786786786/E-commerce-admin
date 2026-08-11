@@ -8,6 +8,7 @@
   <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/supabaseClient.js"></script>
+<script src="js/security.js"></script>
 <script src="js/adminGuard.js"></script>
 </head>
 <body class="bg-gray-100 min-h-screen flex">
@@ -53,8 +54,8 @@
       tbody.innerHTML = categories.map(cat => `
         <tr>
           <td class="p-4 text-sm text-gray-700">${cat.id}</td>
-          <td class="p-4 text-sm font-medium text-gray-900">${cat.name}</td>
-          <td class="p-4 text-sm text-gray-500">${cat.slug}</td>
+          <td class="p-4 text-sm font-medium text-gray-900">${escapeHtml(cat.name)}</td>
+          <td class="p-4 text-sm text-gray-500">${escapeHtml(cat.slug)}</td>
           <td class="p-4 text-sm">
             <a href="categories-edit.html?id=${encodeURIComponent(cat.id)}" class="mr-4 font-semibold text-blue-600 hover:text-blue-800">Edit</a>
             <button onclick="deleteCategory('${cat.id}')" class="text-red-600 hover:text-red-800">Delete</button>

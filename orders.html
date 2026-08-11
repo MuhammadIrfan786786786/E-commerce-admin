@@ -8,6 +8,7 @@
   <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/supabaseClient.js"></script>
+<script src="js/security.js"></script>
 <script src="js/adminGuard.js"></script>
 </head>
 <body class="bg-gray-100 min-h-screen flex">
@@ -56,14 +57,14 @@
       tbody.innerHTML = orders.map(order => `
         <tr>
           <td class="p-4 text-sm text-gray-700">#${order.id}</td>
-          <td class="p-4 text-sm font-medium text-gray-900">${order.user_email}</td>
+          <td class="p-4 text-sm font-medium text-gray-900">${escapeHtml(order.user_email)}</td>
           <td class="p-4 text-sm font-semibold text-gray-700">$${parseFloat(order.total_amount).toFixed(2)}</td>
           <td class="p-4 text-sm">
             <span class="px-2 py-1 text-xs font-semibold rounded ${order.status === 'Completed' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}">
-              ${order.status}
+              ${escapeHtml(order.status)}
             </span>
           </td>
-          <td class="p-4 text-sm text-gray-500">${order.shipping_address}</td>
+          <td class="p-4 text-sm text-gray-500">${escapeHtml(order.shipping_address)}</td>
           <td class="p-4 text-sm">
             <button type="button" onclick="deleteOrder('${order.id}')" class="font-semibold text-red-600 hover:text-red-800">Delete</button>
           </td>
