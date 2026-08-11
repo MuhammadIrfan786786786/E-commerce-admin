@@ -8,6 +8,7 @@
   <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/supabaseClient.js"></script>
+<script src="js/security.js"></script>
 <script src="js/adminGuard.js"></script>
 </head>
 <body class="bg-gray-100 min-h-screen flex">
@@ -53,6 +54,18 @@
         </div>
       </div>
     </section>
+
+    <section class="mt-8 bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+      <div class="flex items-center justify-between gap-4 mb-4">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-gray-500">User activity</p>
+          <h2 class="text-xl font-bold text-gray-800 mt-1">Today&apos;s visitors</h2>
+        </div>
+        <span id="today-login-count" class="rounded-full bg-blue-100 px-3 py-1 text-sm font-bold text-blue-700">0 logins</span>
+      </div>
+      <p id="activity-message" class="text-sm text-gray-500">Loading login activity...</p>
+      <div id="today-login-list" class="mt-3 space-y-2"></div>
+    </section>
   </main>
 
   <script>
@@ -92,6 +105,32 @@
     }
 
     loadAdminAccount();
+
+    async function loadTodayActivity() {
+      const message = document.getElementById('activity-message');
+      const list = document.getElementById('today-login-list');
+      const startOfDay = new Date();
+      startOfDay.setHours(0, 0, 0, 0);
+
+      const { data: activity, error } = await supabase
+        .from('login_activity')
+        .select('email, event_type, created_at')
+        .eq('event_type', 'login')
+        .gte('created_at', startOfDay.toISOString())
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        message.innerText = 'Create the login_activity table and policies to enable visitor tracking.';
+        return;
+      }
+
+      const uniqueEmails = [...new Set((activity || []).map(item => item.email))];
+      document.getElementById('today-login-count').innerText = `${uniqueEmails.length} users / ${(activity || []).length} logins`;
+      message.innerText = uniqueEmails.length ? 'Users who logged in today:' : 'No user logins recorded today.';
+      list.innerHTML = uniqueEmails.map(email => `<div class="rounded-md border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-medium text-gray-700">${escapeHtml(email)}</div>`).join('');
+    }
+
+    loadTodayActivity();
   </script>
 </body>
 </html>
